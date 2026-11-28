@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UAOmillonario</title>
+  <meta name="description" content="¿Quién quiere ser UAOmillonario? Un juego de preguntas: de la Universidad a la Organización.">
+  <meta name="theme-color" content="#0b1030">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🎓</span>
+      <div>
+        <h1 id="title">UAOmillonario</h1>
+        <p id="subtitle" class="sub"></p>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="btnSound" title="Sonido" aria-label="Activar o silenciar sonido">🔊</button>
+      <button class="icon-btn" id="btnPresent" title="Modo presentación (letra grande)" aria-label="Modo presentación">🖥️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section id="start" class="card center" hidden>
+      <div id="draftBanner" class="draft" hidden>⚠️ Modo borrador: preguntas de ejemplo. Edita <b>questions.js</b>.</div>
+      <h2 id="startTitle">De la Universidad a la Organización: ¿cuánto sabes?</h2>
+      <ul class="how">
+        <li><b>1.</b> Responde en orden, de la más fácil a la más difícil.</li>
+        <li><b>2.</b> Elige una opción y pulsa <b>Respuesta final</b>.</li>
+        <li><b>3.</b> Tienes 3 comodines: <b>50:50</b>, <b>compañero</b> y <b>público</b>.</li>
+        <li><b>4.</b> Los ⭐ son puntos seguros. Puedes retirarte cuando quieras.</li>
+      </ul>
+      <div id="topicChips" class="chips"></div>
+      <div class="row">
+        <button class="btn primary big" id="btnPlay">Jugar</button>
+        <button class="btn ghost" id="btnResetStart" hidden>Reiniciar progreso</button>
+      </div>
+      <p class="muted small">Tu progreso se guarda solo en este navegador. No hay cuentas ni base de datos.</p>
+    </section>
+
+    <!-- JUEGO -->
+    <section id="game" class="game" hidden>
+      <div class="play">
+        <div class="meta">
+          <span id="qNum" class="pill"></span>
+          <span id="qTema" class="pill tema"></span>
+          <span id="qPrize" class="pill gold"></span>
+        </div>
+
+        <h2 id="qText" class="question"></h2>
+        <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+
+        <div id="aid" class="aid" hidden aria-live="polite"></div>
+
+        <div id="explain" class="explain" hidden aria-live="polite">
+          <div id="verdict" class="verdict"></div>
+          <p id="explainText"></p>
+          <button class="btn primary" id="btnNext">Siguiente</button>
+        </div>
+
+        <div class="controls" id="controls">
+          <div class="lifelines">
+            <button class="life" id="lifeFifty"   title="Elimina opciones incorrectas">50:50</button>
+            <button class="life" id="lifeFriend"  title="Pide ayuda a un compañero">📞 Compañero</button>
+            <button class="life" id="lifePublic"  title="Consulta al público">👥 Público</button>
+          </div>
+          <div class="row">
+            <button class="btn ghost" id="btnRetire">Retirarme</button>
+            <button class="btn primary" id="btnLock" disabled>Respuesta final</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ladder" aria-label="Escalera de premios">
+        <ol id="ladder"></ol>
+        <button class="btn ghost small-btn" id="btnResetGame">Reiniciar</button>
+      </aside>
+    </section>
+
+    <!-- FINAL -->
+    <section id="end" class="card center" hidden>
+      <div id="endEmoji" class="end-emoji"></div>
+      <h2 id="endTitle"></h2>
+      <p class="muted">Te llevas</p>
+      <div id="endPrize" class="end-prize"></div>
+      <p id="endMsg" class="muted"></p>
+      <h3>Tu desempeño por tema</h3>
+      <div id="breakdown" class="breakdown"></div>
+      <div class="row">
+        <button class="btn primary big" id="btnAgain">Jugar de nuevo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Hecho para la exposición de UAO · De la Universidad a la Organización</footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
