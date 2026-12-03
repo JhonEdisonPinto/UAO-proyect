@@ -8,6 +8,7 @@
   const PREF = 'uao-millonario-prefs';
   const LETTERS = ['A', 'B', 'C', 'D', 'E'];
   const SUSPENSE_MS = 1600;
+  const CALL_S = 20; // duración de los comodines compañero y público
 
   const $ = (s) => document.querySelector(s);
   const money = (n) => '$ ' + n.toLocaleString('es-CO');
@@ -89,6 +90,8 @@
     right: () => [523, 659, 784, 1046].forEach((f, k) => tone(f, 0.25, 'triangle', 0.08, k * 0.12)),
     wrong: () => [330, 262, 196, 147].forEach((f, k) => tone(f, 0.3, 'sawtooth', 0.06, k * 0.16)),
     life: () => tone(880, 0.15, 'square', 0.04),
+    tick: () => tone(1000, 0.05, 'square', 0.03),
+    timeUp: () => tone(180, 0.7, 'sawtooth', 0.07),
   };
 
   /* ---------- vistas ---------- */
@@ -133,22 +136,13 @@
     box.replaceChildren();
     const who = document.createElement('div');
     who.className = 'who';
-    if (a.kind === 'friend') {
-      who.textContent = '📞 Tu compañero dice:';
-      const p = document.createElement('div'); p.textContent = a.text;
-      box.append(who, p);
-    } else {
-      who.textContent = '👥 El público votó:';
-      const bars = document.createElement('div'); bars.className = 'bars';
-      a.pct.forEach((v, k) => {
-        if (S.removed.includes(k)) return;
-        const b = document.createElement('div'); b.className = 'bar';
-        const lab = document.createElement('span'); lab.textContent = `${LETTERS[k]} ${v}%`;
-        const i = document.createElement('i'); i.style.height = Math.max(v, 2) + '%';
-        b.append(lab, i); bars.append(b);
-      });
-      box.append(who, bars);
-    }
+    const friend = a.kind === 'friend';
+    who.textContent = friend ? '📞 Llamada con tu compañero' : '👥 Pregunta al público';
+    const msg = document.createElement('div');
+    msg.textContent = friend ? 'Tu compañero tiene 20 segundos para ayudarte.' : `Escriban en el chat la letra de su respuesta (${available().map((k) => LETTERS[k]).join(', ')}).`;
+    const t = document.createElement('div'); t.id = 'callTimer'; t.className = 'call-timer';
+    box.append(who, msg, t);
+    tickCall();
     box.hidden = false;
   }
 
@@ -267,38 +261,43 @@
     const keep = wrongs[rnd(wrongs.length)];
     S.removed.push(...wrongs.filter((k) => k !== keep));
     if (S.removed.includes(S.sel)) S.sel = null;
-    S.used.fifty = true; S.aid = null; save(); sfx.life(); renderGame();
+    S.used.fifty = true; save(); sfx.life(); renderGame();
+  }
+
+  // compañero y público responden en vivo (llamada / chat): la app solo cuenta 20 s
+  let callTimer = null;
+  let callLast = null; // último segundo mostrado: evita repetir sonidos al re-renderizar
+  function tickCall() {
+    clearInterval(callTimer);
+    const el = $('#callTimer');
+    const end = S.aid ? S.aid.end : 0;
+    if (!el || !end) return;
+    const step = () => {
+      if (!S.aid || S.aid.end !== end) return clearInterval(callTimer); // cambió de pregunta
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      const changed = left !== callLast;
+      callLast = left;
+      el.textContent = left > 0 ? `⏱️ ${left} s` : '⏰ ¡Se acabó el tiempo!';
+      el.classList.toggle('low', left <= 5);
+      if (left === 0) clearInterval(callTimer);
+      if (!changed) return;
+      if (left === 0) { if (Date.now() - end < 1000) sfx.timeUp(); }
+      else if (left <= 5) sfx.tick();
+    };
+    step();
+    if (callLast > 0) callTimer = setInterval(step, 200);
   }
 
   function useFriend() {
     if (S.used.friend || busy || S.answered !== null) return;
-    const q = Q[S.i];
-    let text;
-    if (q.pista) text = `"${q.pista}"`;
-    else {
-      const av = available();
-      const others = av.filter((k) => k !== q.correcta);
-      const guess = Math.random() < 0.75 || !others.length ? q.correcta : others[rnd(others.length)];
-      text = `"Mmm… yo diría que es la ${LETTERS[guess]}, pero no estoy 100% seguro."`;
-    }
-    S.used.friend = true; S.aid = { kind: 'friend', text }; save(); sfx.life(); renderGame();
+    S.used.friend = true; S.aid = { kind: 'friend', end: Date.now() + CALL_S * 1000 }; save(); sfx.life(); renderGame();
   }
 
   function usePublic() {
     if (S.used.public || busy || S.answered !== null) return;
-    const q = Q[S.i];
-    const av = available();
-    const pct = q.opciones.map(() => 0);
-    const main = 40 + rnd(26); // 40–65 % para la correcta
-    const rest = av.filter((k) => k !== q.correcta);
-    let left = 100 - main;
-    pct[q.correcta] = main;
-    rest.forEach((k, idx) => {
-      const v = idx === rest.length - 1 ? left : Math.min(left, rnd(left + 1));
-      pct[k] = v; left -= v;
-    });
-    S.used.public = true; S.aid = { kind: 'public', pct }; save(); sfx.life(); renderGame();
+    S.used.public = true; S.aid = { kind: 'public', end: Date.now() + CALL_S * 1000 }; save(); sfx.life(); renderGame();
   }
+
 
   /* ---------- final ---------- */
   function confetti() {

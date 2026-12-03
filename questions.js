@@ -14,7 +14,7 @@
      opciones    lista de opciones, en orden A, B, C...
      correcta    índice de la correcta (0 = A, 1 = B, 2 = C, 3 = D)
      explicacion se muestra tras responder: por qué es la correcta
-     pista       lo que dice "tu compañero" en el comodín de llamada
+     pista       (ya no se muestra: la llamada la hace un compañero en vivo)
    ============================================================ */
 
 window.CONFIG = {
