@@ -110,7 +110,7 @@ main > section { width: 100%; }
 .opt .l { color: var(--gold); font-weight: 800; }
 .opt.gone { visibility: hidden; }
 .opt.selected { background: rgba(255,159,28,.25); border-color: var(--sel); }
-.opt.locked { animation: pulse .6s infinite alternate; }
+.opt.locked, .btn.confirm { animation: pulse .6s infinite alternate; }
 .opt.right { background: rgba(31,184,106,.35); border-color: var(--ok); }
 .opt.wrong { background: rgba(229,72,77,.35); border-color: var(--bad); }
 .opt:disabled { cursor: default; }
@@ -169,5 +169,6 @@ h3 { margin: 22px 0 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opt.locked, .confetti { animation: none; }
+  .opt.locked, .btn.confirm, .confetti { animation: none; }
 }
+.ladder-title { text-align: center; font-weight: 800; color: var(--gold); margin-bottom: 8px; }

@@ -11,7 +11,7 @@
   const CALL_S = 20; // duración de los comodines compañero y público
 
   const $ = (s) => document.querySelector(s);
-  const money = (n) => '$ ' + n.toLocaleString('es-CO');
+  const pts = (n) => n.toLocaleString('es-CO') + ' Jimepuntos'; // la moneda de la profe
 
   /* ---------- premios y puntos seguros ---------- */
   const CLASSIC = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000];
@@ -67,6 +67,7 @@
   const savePrefs = () => store.set(PREF, JSON.stringify(prefs));
 
   let busy = false; // suspenso entre "respuesta final" y la revelación
+  let confirming = false; // primer clic en "Respuesta final": pide confirmar
 
   /* ---------- sonido ---------- */
   let actx = null;
@@ -122,7 +123,7 @@
       if (done) li.classList.add('done');
       if (k === S.i && !done) li.classList.add('current');
       const n = document.createElement('span'); n.className = 'n'; n.textContent = String(k + 1);
-      const v = document.createElement('span'); v.textContent = money(p);
+      const v = document.createElement('span'); v.textContent = p.toLocaleString('es-CO'); // la unidad va en el título de la escalera
       li.append(n, v);
       return li;
     });
@@ -153,7 +154,7 @@
 
     $('#qNum').textContent = `Pregunta ${S.i + 1} de ${N}`;
     $('#qTema').textContent = `${tema.emoji} ${tema.nombre}`;
-    $('#qPrize').textContent = `Vale ${money(PRIZES[S.i])}`;
+    $('#qPrize').textContent = `Vale ${pts(PRIZES[S.i])}`;
     $('#qText').textContent = q.pregunta;
 
     const opts = q.opciones.map((txt, k) => {
@@ -193,6 +194,9 @@
     $('#controls').hidden = revealed;
     const lock = revealed || busy;
     $('#btnLock').disabled = lock || S.sel === null;
+    if (S.sel === null) confirming = false; // p. ej. el 50:50 quitó la opción elegida
+    $('#btnLock').textContent = confirming ? `¿${LETTERS[S.sel]} es tu respuesta final? ¡Sí!` : 'Respuesta final';
+    $('#btnLock').classList.toggle('confirm', confirming);
     $('#btnRetire').disabled = lock;
     $('#lifeFifty').disabled = lock || !!S.used.fifty;
     $('#lifeFriend').disabled = lock || !!S.used.friend;
@@ -205,12 +209,13 @@
   /* ---------- acciones de juego ---------- */
   function choose(k) {
     if (busy || S.answered !== null || S.removed.includes(k)) return;
-    S.sel = k; save(); sfx.click(); renderGame();
+    confirming = false; S.sel = k; save(); sfx.click(); renderGame();
   }
 
   function lockAnswer() {
     if (busy || S.sel === null || S.answered !== null) return;
-    busy = true; sfx.tension(); renderGame();
+    if (!confirming) { confirming = true; sfx.tick(); renderGame(); return; }
+    confirming = false; busy = true; sfx.tension(); renderGame();
     setTimeout(() => {
       busy = false;
       const q = Q[S.i];
@@ -247,7 +252,7 @@
   function retire() {
     if (busy || S.answered !== null) return;
     const gain = S.i > 0 ? PRIZES[S.i - 1] : 0;
-    if (window.confirm(`¿Retirarte con ${money(gain)}?`)) finish('retired');
+    if (window.confirm(`¿Retirarte con ${pts(gain)}?`)) finish('retired');
   }
 
   const rnd = (n) => Math.floor(Math.random() * n);
@@ -319,7 +324,7 @@
     const won = S.status === 'won';
     $('#endEmoji').textContent = won ? '🏆' : S.status === 'retired' ? '🤝' : '🎓';
     $('#endTitle').textContent = won ? '¡Eres UAOmillonario!' : S.status === 'retired' ? 'Buena decisión: te retiraste a tiempo' : 'Esta vez no fue, ¡pero aprendiste algo!';
-    $('#endPrize').textContent = money(S.prize);
+    $('#endPrize').textContent = pts(S.prize);
     $('#endMsg').textContent = won ? 'Respondiste todas las preguntas.' : `Llegaste a la pregunta ${S.i + 1} de ${N}.`;
 
     const rows = CFG.temas.map((t, idx) => {
